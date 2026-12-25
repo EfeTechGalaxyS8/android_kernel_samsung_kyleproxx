@@ -29,9 +29,8 @@ jobs:
           export CROSS_COMPILE=$(pwd)/toolchain/bin/arm-linux-androideabi-
           
           mkdir -p out
-          make O=out ${{ github.event.inputs.defconfig }}
-          make -j$(nproc) O=out zImage
-
+          make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" ${{ github.event.inputs.defconfig }}
+          make -j$(nproc) O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" zImage
 
       - name: 4. Derlenen zImage Dosyasını Yükleme
         uses: actions/upload-artifact@v4
