@@ -732,20 +732,18 @@ struct platform_device hawaii_otg_platform_device = {
 
 #ifdef CONFIG_KONA_CPU_FREQ_DRV
 struct kona_freq_tbl kona_freq_tbl[] = {
-	FTBL_INIT(300000, PI_OPP_ECONOMY, TEMP_DONT_CARE),
-	FTBL_INIT(600000, PI_OPP_NORMAL, 100),
-	FTBL_INIT(800000, PI_OPP_TURBO, TEMP_DONT_CARE),
-	FTBL_INIT(1200000, PI_OPP_SUPER_TURBO, 85),
-	FTBL_INIT(1300000, PI_OPP_SUPER_TURBO, 85),
-	FTBL_INIT(1400000, PI_OPP_SUPER_TURBO, 85),
-	FTBL_INIT(1500000, PI_OPP_SUPER_TURBO, 85),
-	FTBL_INIT(1600000, PI_OPP_SUPER_TURBO, 85),
-	FTBL_INIT(1700000, PI_OPP_SUPER_TURBO, 85),
+    FTBL_INIT(300000, PI_OPP_ECONOMY, TEMP_DONT_CARE),     /* [0] 300 MHz */
+    FTBL_INIT(600000, PI_OPP_NORMAL, 100),                 /* [1] 600 MHz */
+    FTBL_INIT(800000, PI_OPP_TURBO, TEMP_DONT_CARE),       /* [2] 800 MHz */
+    FTBL_INIT(1200000, PI_OPP_SUPER_TURBO, 85),            /* [3] 1.2 GHz */
+    FTBL_INIT(1350000, PI_OPP_SUPER_TURBO, 85),            /* [4] 1.35 GHz */
+    FTBL_INIT(1400000, PI_OPP_SUPER_TURBO, 85),            /* [5] 1.4 GHz */
+    FTBL_INIT(1500000, PI_OPP_SUPER_TURBO, 85),            /* [6] 1.5 GHz */
 };
 
 int temp_lmt[2][ARRAY_SIZE(kona_freq_tbl)] = {
-	{TEMP_DONT_CARE, 100, TEMP_DONT_CARE, 85}, /*1GHz*/
-	{TEMP_DONT_CARE, 65, 62, 58}, /*1.2GHz*/
+    {TEMP_DONT_CARE, 100, TEMP_DONT_CARE, 85, 85, 85, 85}, /* 1GHz */
+    {TEMP_DONT_CARE, 85, 82, 80, 78, 76, 74},              /* 1.2GHz+ */
 };
 
 void hawaii_cpufreq_init(void)
