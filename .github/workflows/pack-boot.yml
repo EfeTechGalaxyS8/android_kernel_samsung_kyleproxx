@@ -1,0 +1,41 @@
+name: Pack Custom zImage into boot.img
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pack-boot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Repoyu Çekme
+        uses: actions/checkout@v4
+
+      - name: 2. mkbootimg Araçlarını Kurma
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cpio gzip lzop
+          git clone --depth=1 https://github.com/osm0sis/mkbootimg
+          make -C tools/mkbootimg
+
+      - name: 3. Yeni zImage ile boot.img Paketleme
+        run: |
+          mkdir -p boot_parts out_boot
+          ./tools/mkbootimg/unpackbootimg -i boot.img -o boot_parts
+          
+          ./tools/mkbootimg/mkbootimg \
+            --kernel zImage \
+            --ramdisk boot_parts/boot.img-ramdisk.gz \
+            --cmdline "$(cat boot_parts/boot.img-cmdline)" \
+            --base "$(cat boot_parts/boot.img-base)" \
+            --pagesize "$(cat boot_parts/boot.img-pagesize)" \
+            --kernel_offset "$(cat boot_parts/boot.img-kernel_offset)" \
+            --ramdisk_offset "$(cat boot_parts/boot.img-ramdisk_offset)" \
+            --tags_offset "$(cat boot_parts/boot.img-tags_offset)" \
+            -o out_boot/boot.img
+
+      - name: 4. Hazır boot.img Dosyasını Yükleme
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyleproxx-custom-boot
+          path: out_boot/boot.img
