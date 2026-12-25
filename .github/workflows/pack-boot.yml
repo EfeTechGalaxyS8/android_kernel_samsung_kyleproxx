@@ -31,15 +31,15 @@ jobs:
 
           ./tools/mkbootimg/unpackbootimg -i boot1.img -o boot_parts
 
-            ./tools/mkbootimg/mkbootimg \
+          ./tools/mkbootimg/mkbootimg \
             --kernel out/arch/arm/boot/zImage \
-            --ramdisk $(ls boot_parts/*ramdisk*) \
-            --cmdline "$(cat $(ls boot_parts/*cmdline*))" \
-            --base "$(cat $(ls boot_parts/*base*))" \
-            --pagesize "$(cat $(ls boot_parts/*pagesize*))" \
-            --kernel_offset "$(cat $(ls boot_parts/*kernel_offset*))" \
-            --ramdisk_offset "$(cat $(ls boot_parts/*ramdisk_offset*))" \
-            --tags_offset "$(cat $(ls boot_parts/*tags_offset*))" \
+            --ramdisk $(ls boot_parts/*ramdisk* | head -n 1) \
+            --cmdline "buildvariant=userdebug" \
+            --base 0x82000000 \
+            --pagesize 4096 \
+            --kernel_offset 0x00008000 \
+            --ramdisk_offset 0x01000000 \
+            --tags_offset 0x00000100 \
             -o out_boot/boot.img
 
 
