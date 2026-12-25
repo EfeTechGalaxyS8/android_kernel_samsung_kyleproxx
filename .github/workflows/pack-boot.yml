@@ -31,16 +31,17 @@ jobs:
 
           ./tools/mkbootimg/unpackbootimg -i boot1.img -o boot_parts
 
-          ./tools/mkbootimg/mkbootimg \
+            ./tools/mkbootimg/mkbootimg \
             --kernel out/arch/arm/boot/zImage \
-            --ramdisk boot_parts/boot1.img-ramdisk.gz \
-            --cmdline "$(cat boot_parts/boot1.img-cmdline)" \
-            --base "$(cat boot_parts/boot1.img-base)" \
-            --pagesize "$(cat boot_parts/boot1.img-pagesize)" \
-            --kernel_offset "$(cat boot_parts/boot1.img-kernel_offset)" \
-            --ramdisk_offset "$(cat boot_parts/boot1.img-ramdisk_offset)" \
-            --tags_offset "$(cat boot_parts/boot1.img-tags_offset)" \
+            --ramdisk $(ls boot_parts/*ramdisk*) \
+            --cmdline "$(cat $(ls boot_parts/*cmdline*))" \
+            --base "$(cat $(ls boot_parts/*base*))" \
+            --pagesize "$(cat $(ls boot_parts/*pagesize*))" \
+            --kernel_offset "$(cat $(ls boot_parts/*kernel_offset*))" \
+            --ramdisk_offset "$(cat $(ls boot_parts/*ramdisk_offset*))" \
+            --tags_offset "$(cat $(ls boot_parts/*tags_offset*))" \
             -o out_boot/boot.img
+
 
       - name: 4. Hazır boot.img Dosyasını Yükleme
         uses: actions/upload-artifact@v4
