@@ -15,7 +15,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cpio gzip lzop
-          git clone --depth=1 https://github.com/osm0sis/mkbootimg
+          git clone --depth=1 https://github.com/osm0sis/mkbootimg tools/mkbootimg
           make -C tools/mkbootimg
 
       - name: 3. Yeni zImage ile boot.img Paketleme
