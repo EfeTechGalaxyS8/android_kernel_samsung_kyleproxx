@@ -738,7 +738,6 @@ struct kona_freq_tbl kona_freq_tbl[] = {
     FTBL_INIT(1200000, PI_OPP_SUPER_TURBO, 85),            /* [3] 1.2 GHz */
     FTBL_INIT(1350000, PI_OPP_SUPER_TURBO, 85),            /* [4] 1.35 GHz */
     FTBL_INIT(1400000, PI_OPP_SUPER_TURBO, 85),            /* [5] 1.4 GHz */
-    FTBL_INIT(1500000, PI_OPP_SUPER_TURBO, 85),            /* [6] 1.5 GHz */
 };
 
 int temp_lmt[2][ARRAY_SIZE(kona_freq_tbl)] = {
@@ -783,7 +782,7 @@ struct kona_cpufreq_drv_pdata kona_cpufreq_drv_pdata = {
 	.freq_tbl = kona_freq_tbl,
 	.num_freqs = ARRAY_SIZE(kona_freq_tbl),
 	/*FIX ME: To be changed according to the cpu latency */
-	.latency = 10 * 1000,
+	.latency = 5 * 1000,
 	.pi_id = PI_MGR_PI_ID_ARM_CORE,
 	.cpufreq_init = hawaii_cpufreq_init,
 	.flags = KONA_CPUFREQ_UPDATE_LPJ | KONA_CPUFREQ_TMON,
