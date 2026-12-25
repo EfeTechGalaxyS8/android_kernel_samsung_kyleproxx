@@ -1,4 +1,4 @@
-name: Pack Custom zImage into boot.img
+name: Build Kyleproxx Custom Boot
 
 on:
   workflow_dispatch:
@@ -8,43 +8,42 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: 1. Repoyu Çekme
+      - name: 1. Checkout Kernel Source
         uses: actions/checkout@v4
+        with:
+          depth: 1
 
-      - name: 2. Araçları ve Toolchain Kurma
+      - name: 2. Install Build Dependencies & GCC 4.9 Toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential cpio flex git gzip lzop libssl-dev python2
-          git clone --depth=1 https://github.com/osm0sis/mkbootimg tools/mkbootimg
-          make -C tools/mkbootimg
+          sudo apt-get install -y abootimg bc bison build-essential ccache curl flex git libssl-dev libncurses5-dev lzop zip wget python2
           git clone --depth=1 -b lineage-17.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9 toolchain
 
-      - name: 3. Kernel Derleme ve boot1.img ile Paketleme
+      - name: 3. Compile zImage for kyleproxx
         run: |
           export ARCH=arm
           export SUBARCH=arm
           export CROSS_COMPILE=$(pwd)/toolchain/bin/arm-linux-androideabi-
+          mkdir -p out
 
-          mkdir -p out boot_parts out_boot
-          make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" bcm21664_hawaii_ss_kylepro_rev00_lineage_defconfig
-          make -j$(nproc) O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" zImage
+          if ./scripts/extract-ikconfig boot1.img > out/.config 2>/dev/null && [ -s out/.config ]; then
+            echo "Extracted working kernel config from boot1.img!"
+          else
+            echo "Fallback to bcm21664_hawaii_ss_kylepro_rev00_lineage_defconfig"
+            make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" bcm21664_hawaii_ss_kylepro_rev00_lineage_defconfig
+          fi
 
-          ./tools/mkbootimg/unpackbootimg -i boot1.img -o boot_parts
+          yes "" | make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" oldconfig
+          make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" -j$(nproc) zImage
 
-          ./tools/mkbootimg/mkbootimg \
-            --kernel out/arch/arm/boot/zImage \
-            --ramdisk $(ls boot_parts/*ramdisk* | head -n 1) \
-            --cmdline "buildvariant=userdebug" \
-            --base 0x82000000 \
-            --pagesize 4096 \
-            --kernel_offset 0x00008000 \
-            --ramdisk_offset 0x01000000 \
-            --tags_offset 0x00000100 \
-            -o out_boot/boot.img
+      - name: 4. Repack boot1.img with Custom zImage
+        run: |
+          cp boot1.img Kyleproxx-Custom-boot.img
+          abootimg -u Kyleproxx-Custom-boot.img -k out/arch/arm/boot/zImage
+          echo -n "SEANDROIDENFORCE" >> Kyleproxx-Custom-boot.img
 
-
-      - name: 4. Hazır boot.img Dosyasını Yükleme
+      - name: 5. Upload Flashable boot.img
         uses: actions/upload-artifact@v4
         with:
-          name: kyleproxx-custom-boot
-          path: out_boot/boot.img
+          name: Kyleproxx-Custom-boot
+          path: Kyleproxx-Custom-boot.img
