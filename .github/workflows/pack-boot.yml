@@ -5,26 +5,34 @@ on:
 
 jobs:
   pack-boot:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: 1. Repoyu Çekme
         uses: actions/checkout@v4
 
-      - name: 2. mkbootimg Araçlarını Kurma
+      - name: 2. Araçları ve Toolchain Kurma
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cpio gzip lzop
+          sudo apt-get install -y bc bison build-essential cpio flex git gzip lzop libssl-dev python2
           git clone --depth=1 https://github.com/osm0sis/mkbootimg tools/mkbootimg
           make -C tools/mkbootimg
+          git clone --depth=1 -b lineage-17.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9 toolchain
 
-      - name: 3. Yeni zImage ile boot.img Paketleme
+      - name: 3. Kernel Derleme ve boot1.img ile Paketleme
         run: |
-          mkdir -p boot_parts out_boot
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=$(pwd)/toolchain/bin/arm-linux-androideabi-
+
+          mkdir -p out boot_parts out_boot
+          make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" bcm21664_hawaii_ss_kylepro_rev00_lineage_defconfig
+          make -j$(nproc) O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" zImage
+
           ./tools/mkbootimg/unpackbootimg -i boot1.img -o boot_parts
-          
+
           ./tools/mkbootimg/mkbootimg \
-            --kernel zImage \
+            --kernel out/arch/arm/boot/zImage \
             --ramdisk boot_parts/boot1.img-ramdisk.gz \
             --cmdline "$(cat boot_parts/boot1.img-cmdline)" \
             --base "$(cat boot_parts/boot1.img-base)" \
