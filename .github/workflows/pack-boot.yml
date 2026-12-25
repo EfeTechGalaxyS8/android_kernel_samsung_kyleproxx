@@ -21,17 +21,17 @@ jobs:
       - name: 3. Yeni zImage ile boot.img Paketleme
         run: |
           mkdir -p boot_parts out_boot
-          ./tools/mkbootimg/unpackbootimg -i boot.img -o boot_parts
+          ./tools/mkbootimg/unpackbootimg -i boot1.img -o boot_parts
           
           ./tools/mkbootimg/mkbootimg \
             --kernel zImage \
-            --ramdisk boot_parts/boot.img-ramdisk.gz \
-            --cmdline "$(cat boot_parts/boot.img-cmdline)" \
-            --base "$(cat boot_parts/boot.img-base)" \
-            --pagesize "$(cat boot_parts/boot.img-pagesize)" \
-            --kernel_offset "$(cat boot_parts/boot.img-kernel_offset)" \
-            --ramdisk_offset "$(cat boot_parts/boot.img-ramdisk_offset)" \
-            --tags_offset "$(cat boot_parts/boot.img-tags_offset)" \
+            --ramdisk boot_parts/boot1.img-ramdisk.gz \
+            --cmdline "$(cat boot_parts/boot1.img-cmdline)" \
+            --base "$(cat boot_parts/boot1.img-base)" \
+            --pagesize "$(cat boot_parts/boot1.img-pagesize)" \
+            --kernel_offset "$(cat boot_parts/boot1.img-kernel_offset)" \
+            --ramdisk_offset "$(cat boot_parts/boot1.img-ramdisk_offset)" \
+            --tags_offset "$(cat boot_parts/boot1.img-tags_offset)" \
             -o out_boot/boot.img
 
       - name: 4. Hazır boot.img Dosyasını Yükleme
