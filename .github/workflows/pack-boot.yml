@@ -33,6 +33,7 @@ jobs:
             make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" bcm21664_hawaii_ss_kylepro_rev00_lineage_defconfig
           fi
 
+          ./scripts/config --file out/.config --disable CONFIG_KERNEL_GZIP --enable CONFIG_KERNEL_XZ
           yes "" | make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" oldconfig
           make O=out HOSTCFLAGS="-fcommon" HOSTCXXFLAGS="-fcommon" -j$(nproc) zImage
 
